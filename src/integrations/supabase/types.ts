@@ -24,6 +24,7 @@ export type Database = {
           resultado: Database["public"]["Enums"]["aprovacao_resultado"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comentario?: string | null
           created_at?: string
@@ -66,6 +67,7 @@ export type Database = {
           perfil_usuario: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           contexto?: Json | null
@@ -117,6 +119,7 @@ export type Database = {
           uf: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bairro?: string | null
           cep?: string | null
@@ -177,6 +180,7 @@ export type Database = {
           vigencia_fim: string | null
           vigencia_inicio: string
         }
+        ComputedFields: never
         Insert: {
           contrato_id: string
           created_at?: string
@@ -226,6 +230,7 @@ export type Database = {
           tag_contrato: string | null
           valor_hora_override: number | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           contrato_id: string
@@ -276,12 +281,13 @@ export type Database = {
           equipamento_id: string | null
           id: string
           observacoes: string | null
-          parametros: Json
+          parametros: NonNullable<Json>
           tipo: Database["public"]["Enums"]["regra_tipo"]
           tipo_equipamento: string | null
           vigencia_fim: string | null
           vigencia_inicio: string
         }
+        ComputedFields: never
         Insert: {
           ativa?: boolean
           contrato_id: string
@@ -290,7 +296,7 @@ export type Database = {
           equipamento_id?: string | null
           id?: string
           observacoes?: string | null
-          parametros?: Json
+          parametros?: NonNullable<Json>
           tipo: Database["public"]["Enums"]["regra_tipo"]
           tipo_equipamento?: string | null
           vigencia_fim?: string | null
@@ -304,7 +310,7 @@ export type Database = {
           equipamento_id?: string | null
           id?: string
           observacoes?: string | null
-          parametros?: Json
+          parametros?: NonNullable<Json>
           tipo?: Database["public"]["Enums"]["regra_tipo"]
           tipo_equipamento?: string | null
           vigencia_fim?: string | null
@@ -350,6 +356,7 @@ export type Database = {
           valor_global: number | null
           valor_hora_padrao: number | null
         }
+        ComputedFields: never
         Insert: {
           base_dias_garantia?: number
           centro_custo?: string | null
@@ -434,6 +441,7 @@ export type Database = {
           uf: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agencia?: string | null
           ativa?: boolean
@@ -507,6 +515,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ano?: number | null
           created_at?: string
@@ -549,6 +558,7 @@ export type Database = {
           valor_anterior: string | null
           valor_novo: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           campo?: string | null
@@ -632,7 +642,11 @@ export type Database = {
           valor_recebido: number | null
           valor_unitario: number | null
           xml_nota: string | null
+          _calc_status_faturamento:
+            | Database["public"]["Enums"]["faturamento_status"]
+            | null
         }
+        ComputedFields: "_calc_status_faturamento"
         Insert: {
           anexo_nf_nome?: string | null
           anexo_nf_storage_path?: string | null
@@ -764,6 +778,7 @@ export type Database = {
           resumo: Json | null
           total_linhas: number
         }
+        ComputedFields: never
         Insert: {
           arquivo_nome: string
           competencia: string
@@ -802,6 +817,7 @@ export type Database = {
           tipo: string
           user_email: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -853,6 +869,7 @@ export type Database = {
           valor_anterior: string | null
           valor_novo: string | null
         }
+        ComputedFields: never
         Insert: {
           acao?: string
           campo?: string | null
@@ -938,6 +955,7 @@ export type Database = {
           valor_glosas: number
           valor_hora: number
         }
+        ComputedFields: never
         Insert: {
           aplicar_garantia_proporcional?: boolean
           contrato_equipamento_id?: string | null
@@ -1052,6 +1070,7 @@ export type Database = {
           user_email: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contexto?: Json | null
           created_at?: string
@@ -1116,6 +1135,7 @@ export type Database = {
           valor_glosas: number
           versao: number
         }
+        ComputedFields: never
         Insert: {
           aprovada_cliente_em?: string | null
           aprovada_cliente_por?: string | null
@@ -1214,6 +1234,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           decidido_em?: string | null
           decidido_por?: string | null
@@ -1244,6 +1265,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           created_at?: string
@@ -1275,6 +1297,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1307,7 +1330,12 @@ export type Database = {
         Returns: Json
       }
       _calc_status_faturamento: {
-        Args: { _f: Database["public"]["Tables"]["faturas"]["Row"] }
+        Args: {
+          _f: Omit<
+            Database["public"]["Tables"]["faturas"]["Row"],
+            Database["public"]["Tables"]["faturas"]["ComputedFields"]
+          >
+        }
         Returns: Database["public"]["Enums"]["faturamento_status"]
       }
       _exigir_papel: {
@@ -1381,7 +1409,7 @@ export type Database = {
         Returns: undefined
       }
       admin_list_pendentes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           solicitado_em: string
@@ -1395,7 +1423,7 @@ export type Database = {
         }[]
       }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -1452,7 +1480,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      atualizar_status_atraso: { Args: never; Returns: number }
+      atualizar_status_atraso: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       cancel_medicao: {
         Args: { _medicao_id: string; _motivo: string }
         Returns: undefined
