@@ -1,0 +1,3 @@
+- [x] Identificar a divergência entre o resumo e os equipamentos do BM Novembro Sump.
+- [x] Corrigir os totais da medição existente sem alterar itens ou aprovação.
+- [x] Automatizar a sincronização e verificar a medição na tela e com testes.

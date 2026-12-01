@@ -1,1 +1,2 @@
 - Equipment matching goes through src/lib/equipamentoMatch.ts (serie-based, tag non-unique) — keeps import and cadastro consistent.
+- Measurement summary totals are derived from persisted items by database triggers; imports must check RPC errors and read back matching totals before reporting success, preventing zero summaries after partial imports.

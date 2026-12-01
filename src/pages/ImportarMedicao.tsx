@@ -32,6 +32,7 @@ import { useEquipamentosList } from "@/data/equipamentos";
 import { useConfirmAction } from "@/hooks/useConfirmAction";
 import { fmtBRL, fmtCompetencia, fmtDate, fmtNum } from "@/lib/format";
 import { calcularItem } from "@/lib/calculo";
+import { verificarTotaisMedicao } from "@/lib/medicaoTotais";
 
 const SHEET_MODELO_1 = "BASE DE DADOS";
 const SHEET_MODELO_2 = "Template Medição";
@@ -1499,21 +1500,15 @@ export default function ImportarMedicao() {
       }
 
       for (const medicaoId of medicoesCache.values()) {
-        const { data: itens } = await supabase.from("medicao_itens")
-          .select("horas_informadas, horas_liquidas, horas_a_pagar, valor_bruto, valor_complementares, valor_descontos, valor_final")
-          .eq("medicao_id", medicaoId);
-        const t = (itens ?? []).reduce((a, i: any) => ({
-          hi: a.hi + Number(i.horas_informadas), hl: a.hl + Number(i.horas_liquidas), hp: a.hp + Number(i.horas_a_pagar),
-          vb: a.vb + Number(i.valor_bruto), vc: a.vc + Number(i.valor_complementares),
-          vd: a.vd + Number(i.valor_descontos), vf: a.vf + Number(i.valor_final),
-        }), { hi: 0, hl: 0, hp: 0, vb: 0, vc: 0, vd: 0, vf: 0 });
-        const { error: errTot } = await supabase.from("medicoes").update({
-          total_horas_informadas: t.hi, total_horas_liquidas: t.hl, total_horas_pagar: t.hp,
-          valor_bruto: t.vb, valor_complementares: t.vc, valor_descontos: t.vd, valor_final: t.vf,
-        } as any).eq("id", medicaoId);
+        const { error: errTot } = await supabase.rpc("_recalc_medicao_totais", { _medicao_id: medicaoId });
         if (errTot) throw new Error("Falha ao atualizar totais da medição: " + errTot.message);
-        // Garantia extra: recalcula totais no banco a partir dos itens gravados
-        await supabase.rpc("_recalc_medicao_totais" as any, { _medicao_id: medicaoId });
+        const [resumo, itens] = await Promise.all([
+          supabase.from("medicoes").select("*").eq("id", medicaoId).single(),
+          supabase.from("medicao_itens").select("*").eq("medicao_id", medicaoId),
+        ]);
+        if (resumo.error) throw resumo.error;
+        if (itens.error) throw itens.error;
+        verificarTotaisMedicao(resumo.data, itens.data ?? []);
       }
 
       const skipMsg = skippedItens > 0 ? ` (${skippedItens} linha(s) puladas por escolha do usuário)` : "";
